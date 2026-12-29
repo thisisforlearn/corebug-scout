@@ -1,0 +1,6 @@
+﻿/build*/
+/_cu_tmp/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

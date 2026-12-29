@@ -1,0 +1,68 @@
+﻿name: verify-coreutils-bugs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: ${{ matrix.mode }} build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [buggy, fixed]
+
+    steps:
+      - name: Checkout corebug-scout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential curl ca-certificates patch
+
+      - name: Show environment
+        run: |
+          echo "mode=${{ matrix.mode }}"
+          uname -a
+          gcc --version | head -1
+          make --version | head -1
+
+      - name: Build coreutils (buggy baseline v9.13)
+        if: matrix.mode == 'buggy'
+        run: |
+          chmod +x scripts/build-coreutils.sh repro/*.sh
+          ./scripts/build-coreutils.sh --version v9.13 --out build-buggy
+
+      - name: Build coreutils (v9.13 + patches)
+        if: matrix.mode == 'fixed'
+        run: |
+          chmod +x scripts/build-coreutils.sh repro/*.sh
+          ./scripts/build-coreutils.sh --version v9.13 --out build-fixed --apply-patches
+
+      - name: Repro 1 - cat shared stdout offset data loss
+        run: |
+          BIN="build-${{ matrix.mode }}/src"
+          echo "== repro 1: cat-shared-offset (expect ${{ matrix.mode }}) =="
+          ./repro/cat-shared-offset.sh --expect "${{ matrix.mode }}" --bin "$PWD/$BIN"
+
+      - name: Repro 2 - sleep -- missing operand diagnostic
+        run: |
+          BIN="build-${{ matrix.mode }}/src"
+          echo "== repro 2: sleep-missing-operand (expect ${{ matrix.mode }}) =="
+          ./repro/sleep-missing-operand.sh --expect "${{ matrix.mode }}" --bin "$PWD/$BIN"
+
+      - name: Repro 3 - coreutils --list extra operand rejected
+        run: |
+          BIN="build-${{ matrix.mode }}/src"
+          echo "== repro 3: coreutils-list-extra-operand (expect ${{ matrix.mode }}) =="
+          ./repro/coreutils-list-extra-operand.sh --expect "${{ matrix.mode }}" --bin "$PWD/$BIN"
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "mode=${{ matrix.mode }} completed"
+          echo "Binaries:"
+          ls -l "build-${{ matrix.mode }}/src/cat" "build-${{ matrix.mode }}/src/sleep" "build-${{ matrix.mode }}/src/coreutils" 2>/dev/null || true

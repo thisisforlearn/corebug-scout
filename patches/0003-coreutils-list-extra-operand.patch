@@ -1,0 +1,27 @@
+﻿From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?P=C3=A1draig=20Brady?= <P@draigBrady.com>
+Date: Tue, 29 Dec 2026 00:00:00 +0000
+Subject: [PATCH] coreutils: reject extra operands with --list
+
+Minimal v9.13 fix. Upstream master fix: fe71ff3d6f.
+
+* src/coreutils.c (main): Fail if there are operands after options.
+---
+ src/coreutils.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/coreutils.c b/src/coreutils.c
+--- a/src/coreutils.c
++++ b/src/coreutils.c
+@@ -237,6 +237,9 @@ main (int argc, char **argv)
+         usage (EXIT_FAILURE);
+       }
+ 
++  if (optind != argc)
++    usage (EXIT_FAILURE);
++
+   if (list)
+     {
+       list_programs ('\n');
+-- 
+2.45.0

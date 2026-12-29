@@ -1,0 +1,28 @@
+﻿From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?P=C3=A1draig=20Brady?= <P@draigBrady.com>
+Date: Tue, 29 Dec 2026 00:00:00 +0000
+Subject: [PATCH] sleep: diagnose a missing operand with just --
+
+Minimal v9.13 fix. Upstream master fix: be28f8572d.
+
+* src/sleep.c (main): Diagnose a lone "--" as missing operand by
+checking argc <= optind (getopt_long consumes "--").
+---
+ src/sleep.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/sleep.c b/src/sleep.c
+--- a/src/sleep.c
++++ b/src/sleep.c
+@@ -107,7 +107,7 @@ main (int argc, char **argv)
+   parse_gnu_standard_options_only (argc, argv, PROGRAM_NAME, PACKAGE_NAME,
+                                    Version, true, usage, AUTHORS,
+                                    (char const *) NULL);
+ 
+-  if (argc == 1)
++  if (argc <= optind)
+     {
+       error (0, 0, _("missing operand"));
+       usage (EXIT_FAILURE);
+-- 
+2.45.0

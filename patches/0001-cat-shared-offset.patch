@@ -1,0 +1,43 @@
+﻿From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?P=C3=A1draig=20Brady?= <P@draigBrady.com>
+Date: Tue, 29 Dec 2026 00:00:00 +0000
+Subject: [PATCH] cat: fix data loss with shared file offsets
+
+Minimal v9.13 fix. Upstream master fix: 36ebb9cb87.
+Fixes https://github.com/coreutils/coreutils/issues/573
+
+On Linux, splice() can race with other writers updating a shared file
+offset. Avoid splice() for regular-file stdout when input is a pipe
+(not controlled by cat).
+---
+ src/cat.c | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/cat.c b/src/cat.c
+--- a/src/cat.c
++++ b/src/cat.c
+@@ -695,12 +695,19 @@ main (int argc, char **argv)
+             ok &= 0 < copy_cat_status;
+           else
+             {
+-              /* Note 32768 was determined as the limit when splice
++              /* On Linux, splice can race with other writers updating a shared
++                 file offset.  Avoid it for regular files on standard output
++                 when input is a pipe (not controlled by cat).
++
++                 Note 32768 was determined as the limit when splice
+                  starts to have a performance advantage.
+                  It also excludes zero length files which may not
+                  be compatible with splice in some edge cases.  */
+-              int splice_cat_status = ((usable_st_size (&istat_buf)
+-                                        && istat_buf.st_size <= 32768)
++              int splice_cat_status = ((out_isreg
++                                        && (S_ISFIFO (istat_buf.st_mode)
++                                            || S_ISSOCK (istat_buf.st_mode)))
++                                       || (usable_st_size (&istat_buf)
++                                           && istat_buf.st_size <= 32768)
+                                        ? 0 : splice_cat ());
+               if (splice_cat_status != 0)
+                 ok &= 0 < splice_cat_status;
+-- 
+2.45.0
