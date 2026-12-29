@@ -35,7 +35,7 @@ printf '%s\n' "$out" | sed -n '1,10p'
 
 if [[ "$EXPECT" == "buggy" ]]; then
   # Bug: v9.13 accepts extra operand with --list and still lists programs (exit 0).
-  if [[ "$rc" -eq 0 ]] && printf '%s\n' "$out" | grep -q "coreutils"; then
+  if [[ "$rc" -eq 0 ]] && printf '%s\n' "$out" | grep -qx "cat"; then
     echo "PASS: bug confirmed (extra operand was accepted, --list still succeeded)"
     exit 0
   fi
