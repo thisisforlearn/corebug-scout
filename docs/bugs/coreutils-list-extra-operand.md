@@ -1,4 +1,4 @@
-﻿# Bug 3: `coreutils --list` accepts an extra operand
+# Bug 3: `coreutils --list` accepts an extra operand
 
 - **Tool:** `coreutils` (multicall binary)
 - **Affected baseline:** GNU coreutils `v9.13`

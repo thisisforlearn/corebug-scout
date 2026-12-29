@@ -1,4 +1,4 @@
-﻿# corebug-scout
+# corebug-scout
 
 A small, reproducible lab for finding and verifying real GNU Coreutils bugs on Linux, with patches and GitHub Actions checks.
 

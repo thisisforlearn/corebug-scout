@@ -1,4 +1,4 @@
-﻿# Bug 1: `cat` data loss with shared stdout file offset
+# Bug 1: `cat` data loss with shared stdout file offset
 
 - **Tool:** `cat`
 - **Affected baseline:** GNU coreutils `v9.13` (and observed on 9.13 builds)

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 set -euo pipefail
 
 usage() {
@@ -61,16 +61,22 @@ if [[ "$APPLY" -eq 1 && ! -f "$SRC/.patches-applied" ]]; then
   echo "[build] applying patches..."
   for p in "$ROOT"/patches/*.patch; do
     echo "[build]  -> $(basename "$p")"
-    if command -v git >/dev/null 2>&1 && git -C "$SRC" apply --check "$p" >/dev/null 2>&1; then
-      git -C "$SRC" apply "$p"
-    elif patch -d "$SRC" -p1 --dry-run < "$p" >/dev/null 2>&1; then
+    if patch -d "$SRC" -p1 --dry-run < "$p" >/dev/null 2>&1; then
       patch -d "$SRC" -p1 < "$p"
     else
       echo "[build] ERROR: patch failed to apply: $p" >&2
+      echo "[build] showing patch attempt:" >&2
+      patch -d "$SRC" -p1 --dry-run < "$p" || true
       exit 1
     fi
   done
+  # sanity checks: make sure patched source is present
+  grep -q "argc <= optind" "$SRC/src/sleep.c" || { echo "[build] ERROR: sleep patch not present in source" >&2; exit 1; }
+  grep -q "if (optind != argc)" "$SRC/src/coreutils.c" || { echo "[build] ERROR: coreutils patch not present in source" >&2; exit 1; }
+  grep -q "Avoid it for regular files on standard output" "$SRC/src/cat.c" || { echo "[build] ERROR: cat patch not present in source" >&2; exit 1; }
+  echo "[build] patch sanity checks passed"
   touch "$SRC/.patches-applied"
+  echo "[build] patches applied OK"
 elif [[ "$APPLY" -eq 1 ]]; then
   echo "[build] patches already applied"
 fi

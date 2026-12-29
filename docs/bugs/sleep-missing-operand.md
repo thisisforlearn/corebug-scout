@@ -1,4 +1,4 @@
-﻿# Bug 2: `sleep --` missing-operand diagnostic
+# Bug 2: `sleep --` missing-operand diagnostic
 
 - **Tool:** `sleep`
 - **Affected baseline:** GNU coreutils `v9.13`
